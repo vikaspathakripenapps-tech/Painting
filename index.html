@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier | Fine Art Exhibition</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --cream:#faf8f5;
+  --warm-white:#f5f2ed;
+  --charcoal:#1a1a1a;
+  --gold:#c9a961;
+  --gold-light:#e0d4a8;
+  --burgundy:#722f37;
+  --sage:#8b9d83;
+  --terracotta:#c17b68;
+  --graphite:#3d3d3d;
+  --paper:#f0ece4;
+  --shadow-soft:0 4px 30px rgba(0,0,0,.08);
+  --shadow-medium:0 8px 40px rgba(0,0,0,.12);
+  --shadow-heavy:0 20px 60px rgba(0,0,0,.2);
+  --transition-smooth:cubic-bezier(.4,0,.2,1);
+  --transition-bounce:cubic-bezier(.34,1.56,.64,1)
+}
+body{
+  font-family:'Montserrat',sans-serif;
+  background:var(--cream);
+  color:var(--charcoal);
+  line-height:1.6;
+  overflow-x:hidden;
+  cursor:none
+}
+.custom-cursor{
+  width:20px;
+  height:20px;
+  border:2px solid var(--gold);
+  border-radius:50%;
+  position:fixed;
+  pointer-events:none;
+  z-index:9999;
+  transition:transform .15s var(--transition-smooth),background .15s;
+  mix-blend-mode:difference
+}
+.custom-cursor.hover{
+  transform:scale(2.5);
+  background:rgba(201,169,97,.1);
+  border-color:var(--gold-light)
+}
+.container{max-width:1400px;margin:0 auto;padding:0 50px}
+nav{
+  position:fixed;
+  top:0;
+  width:100%;
+  background:rgba(250,248,245,.9);
+  backdrop-filter:blur(20px) saturate(180%);
+  z-index:1000;
+  padding:30px 0;
+  transition:all .4s var(--transition-smooth);
+  border-bottom:1px solid transparent
+}
+nav.scrolled{
+  padding:20px 0;
+  background:rgba(250,248,245,.95);
+  border-bottom:1px solid rgba(201,169,97,.2);
+  box-shadow:var(--shadow-soft)
+}
+nav .container{display:flex;justify-content:space-between;align-items:center}
+.logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2rem;
+  font-weight:500;
+  letter-spacing:3px;
+  color:var(--charcoal);
+  position:relative;
+  text-transform:uppercase
+}
+.logo::after{
+  content:'';
+  position:absolute;
+  bottom:-5px;
+  left:0;
+  width:100%;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  transform:scaleX(0);
+  transition:transform .6s var(--transition-smooth)
+}
+nav.scrolled .logo::after{transform:scaleX(1)}
+.nav-links{display:flex;list-style:none;gap:50px}
+.nav-links a{
+  color:var(--graphite);
+  text-decoration:none;
+  font-size:.85rem;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  font-weight:500;
+  position:relative;
+  padding:5px 0;
+  transition:color .3s
+}
+.nav-links a::before{
+  content:'';
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:0;
+  height:1px;
+  background:var(--gold);
+  transition:width .4s var(--transition-smooth)
+}
+.nav-links a:hover{color:var(--gold)}
+.nav-links a:hover::before{width:100%}
+.mobile-menu-btn{display:none;flex-direction:column;gap:6px;cursor:pointer;background:none;border:none;padding:10px}
+.mobile-menu-btn span{width:30px;height:2px;background:var(--charcoal);transition:all .4s var(--transition-smooth);transform-origin:center}
+
+/* Hero */
+.hero{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  background:linear-gradient(135deg,var(--cream) 0%,var(--warm-white) 50%,var(--paper) 100%);
+  padding-top:120px;
+  overflow:hidden
+}
+#hero-canvas{
+  position:absolute;
+  top:0;left:0;
+  width:100%;height:100%;
+  z-index:0;
+  opacity:0.6
+}
+.hero::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;
+  width:100%;height:100%;
+  background-image:url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23c9a961' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+  opacity:.6;z-index:1
+}
+.floating-frame{
+  position:absolute;
+  border:1px solid rgba(201,169,97,.3);
+  backdrop-filter:blur(10px);
+  box-shadow:var(--shadow-soft);
+  animation:float 20s infinite ease-in-out;
+  z-index:2;
+  overflow:hidden;
+  padding:10px;
+  background:white
+}
+.floating-frame img{
+  width:100%;height:100%;
+  object-fit:cover;
+  opacity:0.9;
+  transition:transform 0.8s var(--transition-smooth);
+  display:block
+}
+.floating-frame:hover img{transform:scale(1.1);opacity:1}
+.frame1{width:300px;height:400px;top:10%;right:5%;animation-delay:0s;transform:rotate(3deg)}
+.frame2{width:250px;height:350px;bottom:15%;left:3%;animation-delay:-7s;transform:rotate(-2deg)}
+.frame3{width:200px;height:280px;top:40%;right:15%;animation-delay:-14s;transform:rotate(5deg)}
+@keyframes float{
+  0%,100%{transform:translateY(0) rotate(var(--r,0deg))}
+  50%{transform:translateY(-30px) rotate(calc(var(--r,0deg) + 2deg))}
+}
+.hero-content{
+  text-align:center;
+  z-index:3;
+  max-width:900px;
+  position:relative
+}
+.exhibition-label{
+  display:inline-block;
+  padding:12px 30px;
+  border:1px solid var(--gold);
+  color:var(--gold);
+  font-size:.75rem;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  margin-bottom:40px;
+  opacity:0;
+  animation:fadeInUp 1s ease .2s forwards;
+  position:relative;
+  overflow:hidden;
+  background:rgba(250,248,245,0.8);
+  backdrop-filter:blur(10px)
+}
+.exhibition-label::before{
+  content:'';position:absolute;top:0;left:-100%;
+  width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(201,169,97,.2),transparent);
+  animation:shimmer 3s infinite
+}
+@keyframes shimmer{0%{left:-100%}100%{left:100%}}
+.hero h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:6rem;font-weight:300;
+  letter-spacing:-2px;
+  margin-bottom:30px;
+  color:var(--charcoal);
+  line-height:1;
+  opacity:0;
+  animation:fadeInUp 1.2s ease .4s forwards;
+  position:relative
+}
+.hero h1::after{
+  content:'';
+  position:absolute;
+  bottom:-20px;left:50%;
+  transform:translateX(-50%);
+  width:100px;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  opacity:0;
+  animation:expandLine 1s ease 1s forwards
+}
+@keyframes expandLine{to{width:200px;opacity:1}}
+.hero-subtitle{
+  font-size:1.3rem;
+  color:var(--graphite);
+  letter-spacing:1px;
+  margin-bottom:50px;
+  font-weight:300;
+  opacity:0;
+  animation:fadeInUp 1s ease .6s forwards;
+  font-style:italic;
+  font-family:'Cormorant Garamond',serif
+}
+.cta-group{
+  display:flex;gap:25px;
+  justify-content:center;
+  opacity:0;
+  animation:fadeInUp 1s ease .8s forwards
+}
+.cta-primary{
+  display:inline-flex;align-items:center;gap:15px;
+  padding:20px 50px;
+  background:var(--charcoal);
+  color:var(--gold-light);
+  text-decoration:none;
+  letter-spacing:3px;font-size:.85rem;
+  text-transform:uppercase;font-weight:500;
+  transition:all .5s var(--transition-smooth);
+  position:relative;overflow:hidden;
+  border:1px solid var(--charcoal)
+}
+.cta-primary::before{
+  content:'';
+  position:absolute;top:0;left:-100%;
+  width:100%;height:100%;
+  background:var(--gold);
+  transition:left .5s var(--transition-smooth);z-index:0
+}
+.cta-primary:hover::before{left:0}
+.cta-primary:hover{color:var(--charcoal)}
+.cta-primary span{position:relative;z-index:1}
+.cta-secondary{
+  display:inline-flex;align-items:center;gap:15px;
+  padding:20px 50px;
+  background:transparent;
+  color:var(--charcoal);
+  text-decoration:none;
+  letter-spacing:3px;font-size:.85rem;
+  text-transform:uppercase;font-weight:500;
+  border:1px solid var(--charcoal);
+  transition:all .5s var(--transition-smooth);
+  position:relative;overflow:hidden
+}
+.cta-secondary::before{
+  content:'';
+  position:absolute;top:0;left:-100%;
+  width:100%;height:100%;
+  background:var(--charcoal);
+  transition:left .5s var(--transition-smooth);z-index:0
+}
+.cta-secondary:hover::before{left:0}
+.cta-secondary:hover{color:var(--cream)}
+.cta-secondary span{position:relative;z-index:1}
+@keyframes fadeInUp{
+  from{opacity:0;transform:translateY(40px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.scroll-indicator{
+  position:absolute;bottom:40px;left:50%;
+  transform:translateX(-50%);
+  display:flex;flex-direction:column;
+  align-items:center;gap:10px;
+  opacity:0;
+  animation:fadeIn 1s ease 1.5s forwards;
+  cursor:pointer;z-index:3
+}
+.scroll-indicator span{
+  font-size:.7rem;letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--gold);font-weight:500
+}
+.scroll-line{
+  width:1px;height:60px;
+  background:linear-gradient(to bottom,var(--gold),transparent);
+  animation:scrollBounce 2s infinite
+}
+@keyframes scrollBounce{
+  0%,100%{transform:translateY(0);opacity:1}
+  50%{transform:translateY(10px);opacity:.5}
+}
+@keyframes fadeIn{to{opacity:1}}
+
+section{padding:150px 0;position:relative}
+.section-header{
+  text-align:center;margin-bottom:100px;
+  opacity:0;transform:translateY(40px);
+  transition:all 1s var(--transition-smooth)
+}
+.section-header.visible{opacity:1;transform:translateY(0)}
+.section-number{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1rem;color:var(--gold);
+  letter-spacing:3px;margin-bottom:20px;display:block
+}
+.section-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:4rem;font-weight:300;
+  letter-spacing:-1px;
+  color:var(--charcoal);
+  margin-bottom:20px;line-height:1.1
+}
+.section-subtitle{
+  font-size:1.1rem;color:var(--graphite);
+  font-weight:300;letter-spacing:1px;
+  font-style:italic;
+  font-family:'Cormorant Garamond',serif
+}
+
+#about{background:var(--warm-white);position:relative}
+#about::before{
+  content:'';position:absolute;top:0;left:0;
+  width:100%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent)
+}
+.about-content{
+  max-width:1000px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:80px;align-items:center
+}
+.about-text p{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.4rem;line-height:1.8;
+  color:var(--graphite);
+  margin-bottom:30px;font-weight:400;
+  opacity:0;transform:translateY(30px);
+  transition:all .8s var(--transition-smooth)
+}
+.about-text p.visible{opacity:1;transform:translateY(0)}
+.about-text p:nth-child(2){transition-delay:.2s}
+.about-text p:nth-child(3){transition-delay:.4s}
+.about-image{
+  position:relative;
+  padding:20px;background:white;
+  box-shadow:var(--shadow-medium);
+  transform:rotate(2deg);
+  transition:transform .6s var(--transition-smooth);
+  overflow:hidden
+}
+.about-image:hover{transform:rotate(0deg) scale(1.02)}
+.about-image::before{
+  content:'';
+  position:absolute;top:10px;left:10px;right:10px;bottom:10px;
+  border:1px solid var(--gold);pointer-events:none;z-index:2
+}
+.about-image img{
+  width:100%;height:500px;
+  object-fit:cover;display:block;
+  transition:transform 0.8s var(--transition-smooth)
+}
+.about-image:hover img{transform:scale(1.05)}
+
+#gallery{background:var(--cream)}
+.gallery-intro{
+  max-width:800px;margin:0 auto 80px;
+  text-align:center;
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.3rem;color:var(--graphite);
+  line-height:1.8;font-style:italic
+}
+.filter-tabs{
+  display:flex;justify-content:center;gap:40px;
+  margin-bottom:60px;
+  border-bottom:1px solid rgba(201,169,97,.3);
+  padding-bottom:20px
+}
+.filter-tab{
+  background:none;border:none;
+  font-family:'Montserrat',sans-serif;
+  font-size:.9rem;letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--graphite);cursor:pointer;
+  padding:10px 0;
+  position:relative;
+  transition:color .3s;font-weight:500
+}
+.filter-tab::after{
+  content:'';
+  position:absolute;bottom:-21px;left:0;
+  width:0;height:2px;
+  background:var(--gold);
+  transition:width .4s var(--transition-smooth)
+}
+.filter-tab:hover,.filter-tab.active{color:var(--gold)}
+.filter-tab.active::after{width:100%}
+.gallery-masonry{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:30px;margin-top:60px
+}
+.gallery-item{
+  position:relative;overflow:hidden;
+  background:var(--warm-white);
+  cursor:pointer;
+  opacity:0;transform:translateY(60px) scale(.95);
+  transition:all .8s var(--transition-smooth);
+  box-shadow:var(--shadow-soft)
+}
+.gallery-item.visible{opacity:1;transform:translateY(0) scale(1)}
+.gallery-item:nth-child(3n+1){transform:translateY(40px) scale(.95)}
+.gallery-item:nth-child(3n+1).visible{transform:translateY(0) scale(1)}
+.gallery-item:nth-child(3n+2){transform:translateY(80px) scale(.95)}
+.gallery-item:nth-child(3n+2).visible{transform:translateY(0) scale(1)}
+.gallery-item:hover{
+  transform:translateY(-10px) scale(1.02);
+  box-shadow:var(--shadow-heavy);z-index:10
+}
+.gallery-frame{
+  position:relative;padding:15px;
+  background:white;
+  border:1px solid rgba(201,169,97,.2)
+}
+.gallery-image{
+  width:100%;height:350px;
+  background:linear-gradient(135deg,#e8e4dc,#d4cfc4);
+  position:relative;overflow:hidden
+}
+.gallery-image img{
+  width:100%;height:100%;
+  object-fit:cover;
+  transition:transform 1.2s var(--transition-smooth),filter .6s
+}
+.gallery-item:hover .gallery-image img{transform:scale(1.15);filter:brightness(1.1)}
+.gallery-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(26,26,26,.9),transparent 60%);
+  opacity:0;transition:opacity .6s;
+  display:flex;flex-direction:column;
+  justify-content:flex-end;padding:30px
+}
+.gallery-item:hover .gallery-overlay{opacity:1}
+.view-btn{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(.8);
+  width:80px;height:80px;
+  border-radius:50%;
+  background:var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--charcoal);
+  font-size:.75rem;letter-spacing:2px;
+  text-transform:uppercase;font-weight:600;
+  opacity:0;
+  transition:all .5s var(--transition-bounce);
+  border:2px solid var(--gold)
+}
+.gallery-item:hover .view-btn{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.view-btn:hover{background:transparent;color:var(--gold);transform:translate(-50%,-50%) scale(1.1)}
+.gallery-info{padding:25px 15px 15px;background:white}
+.gallery-info h3{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.5rem;color:var(--charcoal);
+  margin-bottom:8px;font-weight:500;letter-spacing:.5px
+}
+.gallery-info p{color:var(--gold);font-size:.85rem;letter-spacing:2px;text-transform:uppercase;font-weight:500}
+.gallery-meta{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:15px;padding-top:15px;
+  border-top:1px solid rgba(0,0,0,.1);
+  font-size:.8rem;color:var(--graphite);letter-spacing:1px
+}
+
+/* ========================================
+   LIGHTBOX — Fixed 360° view
+   ======================================== */
+.lightbox{
+  display:none;
+  position:fixed;inset:0;
+  background:rgba(26,26,26,.98);
+  z-index:3000;
+  align-items:center;justify-content:center;
+  padding:40px;
+  backdrop-filter:blur(20px)
+}
+.lightbox.active{display:flex}
+.lightbox-content{
+  max-width:1400px;
+  max-height:95vh;
+  width:100%;
+  position:relative;
+  animation:lightboxIn .6s var(--transition-smooth);
+  display:grid;
+  grid-template-columns:1.2fr 1fr;
+  gap:40px;
+  align-items:center
+}
+@keyframes lightboxIn{
+  from{opacity:0;transform:scale(.9) translateY(20px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+.lightbox-image-container{
+  position:relative;
+  background:white;
+  padding:30px;
+  box-shadow:0 50px 100px rgba(0,0,0,.5)
+}
+.lightbox-image-container::before{
+  content:'';
+  position:absolute;top:15px;left:15px;right:15px;bottom:15px;
+  border:1px solid var(--gold);
+  pointer-events:none;z-index:10
+}
+
+/* FIX 1: Canvas container must be block with explicit dimensions */
+#lightbox-canvas-container{
+  width:100%;
+  height:500px;
+  position:relative;
+  overflow:hidden;
+  cursor:grab;
+  display:block;
+  background:#1a1a1a;
+  touch-action:none; /* FIX 2: Prevent scroll hijacking on mobile */
+}
+#lightbox-canvas-container.dragging{cursor:grabbing}
+#lightbox-canvas-container canvas{
+  display:block;
+  width:100% !important;
+  height:100% !important;
+  touch-action:none;
+}
+
+/* Loading overlay for texture */
+.canvas-loading{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:#1a1a1a;
+  color:var(--gold);
+  font-size:.85rem;letter-spacing:3px;
+  text-transform:uppercase;
+  gap:15px;z-index:5;
+  transition:opacity .4s
+}
+.canvas-loading.hidden{opacity:0;pointer-events:none}
+.canvas-spinner{
+  width:40px;height:40px;
+  border:2px solid rgba(201,169,97,.3);
+  border-top-color:var(--gold);
+  border-radius:50%;
+  animation:spin .8s linear infinite
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Hint label */
+.drag-hint{
+  position:absolute;
+  top:10px;left:50%;
+  transform:translateX(-50%);
+  background:rgba(0,0,0,.7);
+  color:var(--gold);
+  font-size:.7rem;letter-spacing:2px;
+  text-transform:uppercase;
+  padding:6px 14px;
+  border-radius:20px;
+  z-index:15;
+  pointer-events:none;
+  border:1px solid rgba(201,169,97,.3);
+  white-space:nowrap;
+  transition:opacity .5s
+}
+.drag-hint.hidden{opacity:0}
+
+.rotation-controls{
+  position:absolute;bottom:15px;left:50%;
+  transform:translateX(-50%);
+  display:flex;gap:10px;z-index:20;
+  background:rgba(26,26,26,.9);
+  padding:8px 16px;
+  border-radius:30px;
+  border:1px solid var(--gold);
+  flex-wrap:nowrap
+}
+.rotation-btn{
+  background:transparent;
+  border:1px solid var(--gold);
+  color:var(--gold);
+  width:36px;height:36px;
+  border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .3s;font-size:1rem;
+  flex-shrink:0
+}
+.rotation-btn:hover,.rotation-btn.active{background:var(--gold);color:var(--charcoal);transform:scale(1.1)}
+.rotation-label{
+  color:var(--gold);font-size:.7rem;letter-spacing:1px;
+  text-transform:uppercase;
+  display:flex;align-items:center;
+  padding:0 8px;font-weight:500;white-space:nowrap
+}
+
+.lightbox-details-panel{
+  color:white;padding:40px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(201,169,97,.3);
+  backdrop-filter:blur(10px);
+  max-height:80vh;overflow-y:auto
+}
+.lightbox-details-panel h3{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.5rem;margin-bottom:10px;
+  font-weight:400;color:var(--gold-light)
+}
+.lightbox-artist{
+  font-size:1.2rem;color:var(--gold);
+  margin-bottom:30px;letter-spacing:2px;
+  text-transform:uppercase;font-weight:500
+}
+.detail-row{
+  display:flex;justify-content:space-between;
+  padding:15px 0;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  font-size:.95rem
+}
+.detail-row:last-child{border-bottom:none}
+.detail-label{
+  color:rgba(255,255,255,.6);font-weight:500;
+  letter-spacing:1px;text-transform:uppercase;font-size:.8rem
+}
+.detail-value{color:white;font-weight:400;text-align:right}
+.artwork-description{
+  margin-top:30px;padding-top:30px;
+  border-top:1px solid rgba(201,169,97,.3);
+  font-size:1.1rem;line-height:1.8;
+  color:rgba(255,255,255,.8);
+  font-family:'Cormorant Garamond',serif;font-style:italic
+}
+.lightbox-close{
+  position:absolute;top:-60px;right:0;
+  width:50px;height:50px;
+  border:1px solid rgba(255,255,255,.3);
+  border-radius:50%;background:transparent;
+  color:white;font-size:1.5rem;cursor:pointer;
+  transition:all .3s;
+  display:flex;align-items:center;justify-content:center;z-index:100
+}
+.lightbox-close:hover{background:var(--gold);border-color:var(--gold);color:var(--charcoal);transform:rotate(90deg)}
+.lightbox-nav{
+  position:absolute;top:50%;
+  transform:translateY(-50%);
+  width:60px;height:60px;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:50%;
+  background:rgba(255,255,255,.05);
+  color:white;font-size:1.5rem;cursor:pointer;
+  transition:all .3s;
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(10px);z-index:100
+}
+.lightbox-nav:hover{background:var(--gold);border-color:var(--gold);color:var(--charcoal)}
+.lightbox-prev{left:-80px}
+.lightbox-next{right:-80px}
+
+/* Preview Modal */
+.preview-modal{
+  position:fixed;inset:0;
+  background:rgba(26,26,26,.95);
+  z-index:2500;display:none;
+  align-items:center;justify-content:center;
+  padding:20px;
+  backdrop-filter:blur(20px)
+}
+.preview-modal.active{display:flex}
+.preview-content{
+  background:white;max-width:1000px;
+  width:100%;max-height:90vh;
+  overflow-y:auto;position:relative;
+  animation:previewIn .4s var(--transition-smooth);
+  display:grid;grid-template-columns:1fr 1fr;gap:0
+}
+@keyframes previewIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.preview-image-section{
+  position:relative;background:var(--warm-white);
+  padding:40px;
+  display:flex;align-items:center;justify-content:center;
+  min-height:500px
+}
+.preview-image-section img{
+  max-width:100%;max-height:500px;
+  object-fit:contain;
+  box-shadow:0 20px 60px rgba(0,0,0,.2)
+}
+.preview-badge{
+  position:absolute;top:20px;left:20px;
+  background:var(--gold);color:var(--charcoal);
+  padding:8px 16px;font-size:.75rem;
+  letter-spacing:2px;text-transform:uppercase;font-weight:600
+}
+.preview-details-section{
+  padding:50px;
+  display:flex;flex-direction:column;justify-content:center
+}
+.preview-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.5rem;margin-bottom:10px;
+  color:var(--charcoal);line-height:1.2
+}
+.preview-artist{
+  font-size:1.1rem;color:var(--gold);
+  letter-spacing:3px;text-transform:uppercase;
+  margin-bottom:30px;font-weight:500
+}
+.preview-meta-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:20px;margin-bottom:30px
+}
+.preview-meta-item h4{
+  font-size:.75rem;letter-spacing:2px;
+  text-transform:uppercase;color:var(--graphite);
+  margin-bottom:5px;font-weight:600
+}
+.preview-meta-item p{font-size:1rem;color:var(--charcoal);font-weight:500}
+.preview-description{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.2rem;line-height:1.7;
+  color:var(--graphite);margin-bottom:30px;font-style:italic
+}
+.preview-actions{display:flex;gap:15px}
+.preview-btn{
+  flex:1;padding:15px 30px;
+  border:2px solid var(--charcoal);
+  background:var(--charcoal);color:var(--gold-light);
+  font-size:.8rem;letter-spacing:2px;
+  text-transform:uppercase;font-weight:600;
+  cursor:pointer;transition:all .3s;
+  text-align:center;text-decoration:none;
+  display:flex;align-items:center;justify-content:center;gap:10px
+}
+.preview-btn:hover{background:var(--gold);border-color:var(--gold);color:var(--charcoal);transform:translateY(-2px)}
+.preview-btn.secondary{background:transparent;color:var(--charcoal)}
+.preview-btn.secondary:hover{background:var(--charcoal);color:var(--gold-light)}
+.preview-close{
+  position:absolute;top:20px;right:20px;
+  width:50px;height:50px;
+  border:1px solid rgba(0,0,0,.2);
+  border-radius:50%;background:white;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;transition:all .3s;z-index:10
+}
+.preview-close:hover{background:var(--charcoal);color:white;transform:rotate(90deg)}
+
+/* Contact */
+#contact{background:var(--charcoal);position:relative;overflow:hidden;padding:150px 0}
+#contact::before{
+  content:'';position:absolute;top:0;left:0;
+  width:100%;height:100%;
+  background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a961' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")
+}
+.contact-wrapper{position:relative;z-index:2}
+.contact-grid{
+  display:grid;grid-template-columns:1fr 1.2fr;
+  gap:100px;align-items:start
+}
+.contact-left{color:white}
+.contact-label{
+  color:var(--gold);letter-spacing:3px;
+  text-transform:uppercase;font-size:.8rem;
+  margin-bottom:30px;display:block;font-weight:500
+}
+.contact-left h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:4rem;font-weight:300;
+  margin-bottom:30px;line-height:1.1
+}
+.contact-left>p{font-size:1.1rem;line-height:1.8;opacity:.8;margin-bottom:50px;font-weight:300}
+.contact-details{display:flex;flex-direction:column;gap:30px}
+.detail-item{
+  display:flex;align-items:flex-start;gap:25px;
+  padding:25px;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(201,169,97,.2);
+  transition:all .4s;cursor:pointer
+}
+.detail-item:hover{background:rgba(201,169,97,.1);border-color:var(--gold);transform:translateX(10px)}
+.detail-icon{
+  width:50px;height:50px;
+  border:1px solid var(--gold);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;color:var(--gold);
+  flex-shrink:0;transition:all .4s
+}
+.detail-item:hover .detail-icon{background:var(--gold);color:var(--charcoal);transform:rotateY(360deg)}
+.detail-content h4{font-size:1.1rem;margin-bottom:5px;font-weight:500;letter-spacing:1px}
+.detail-content p,.detail-content a{color:rgba(255,255,255,.7);text-decoration:none;font-size:.95rem;transition:color .3s}
+.detail-content a:hover{color:var(--gold)}
+.contact-form-wrapper{
+  background:white;padding:60px;
+  box-shadow:var(--shadow-heavy);position:relative
+}
+.contact-form-wrapper::before{
+  content:'';
+  position:absolute;top:20px;left:20px;right:20px;bottom:20px;
+  border:1px solid var(--gold);pointer-events:none
+}
+.form-group{margin-bottom:30px;position:relative}
+.form-group label{
+  display:block;margin-bottom:10px;
+  color:var(--charcoal);font-size:.85rem;
+  letter-spacing:2px;text-transform:uppercase;font-weight:600
+}
+.form-group input,.form-group textarea{
+  width:100%;padding:18px 0;border:none;
+  border-bottom:2px solid #e0e0e0;
+  font-size:1rem;font-family:'Montserrat',sans-serif;
+  background:transparent;transition:all .3s;border-radius:0
+}
+.form-group input:focus,.form-group textarea:focus{outline:none;border-bottom-color:var(--gold);padding-left:10px}
+.form-group textarea{resize:vertical;min-height:120px}
+.submit-btn{
+  width:100%;padding:20px;
+  background:var(--charcoal);color:var(--gold-light);
+  border:none;font-size:.9rem;letter-spacing:3px;
+  text-transform:uppercase;font-weight:600;
+  cursor:pointer;transition:all .5s;
+  position:relative;overflow:hidden;margin-top:10px
+}
+.submit-btn::before{
+  content:'';position:absolute;top:0;left:-100%;
+  width:100%;height:100%;background:var(--gold);transition:left .5s
+}
+.submit-btn:hover::before{left:0}
+.submit-btn:hover{color:var(--charcoal)}
+.submit-btn span{position:relative;z-index:1}
+
+footer{
+  background:var(--charcoal);padding:60px 0 40px;
+  border-top:1px solid rgba(201,169,97,.2);
+  text-align:center;position:relative
+}
+.footer-content{display:flex;flex-direction:column;align-items:center;gap:30px}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--gold);letter-spacing:5px;text-transform:uppercase}
+.footer-nav{display:flex;gap:40px;list-style:none}
+.footer-nav a{
+  color:rgba(255,255,255,.6);text-decoration:none;
+  font-size:.85rem;letter-spacing:2px;text-transform:uppercase;
+  transition:color .3s;position:relative
+}
+.footer-nav a::after{content:'';position:absolute;bottom:-5px;left:0;width:0;height:1px;background:var(--gold);transition:width .3s}
+.footer-nav a:hover{color:var(--gold)}
+.footer-nav a:hover::after{width:100%}
+.footer-social{display:flex;gap:20px;margin:20px 0}
+.social-icon{
+  width:45px;height:45px;
+  border:1px solid rgba(255,255,255,.2);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  color:rgba(255,255,255,.6);text-decoration:none;
+  font-size:1.1rem;transition:all .4s var(--transition-bounce)
+}
+.social-icon:hover{border-color:var(--gold);background:var(--gold);color:var(--charcoal);transform:translateY(-5px)}
+footer p{color:rgba(255,255,255,.4);font-size:.85rem;letter-spacing:1px;margin-top:20px}
+
+.loading-screen{
+  position:fixed;inset:0;
+  background:var(--charcoal);z-index:10000;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:30px;
+  transition:opacity .8s,visibility .8s
+}
+.loading-screen.hidden{opacity:0;visibility:hidden}
+.loading-logo{font-family:'Cormorant Garamond',serif;font-size:3rem;color:var(--gold);letter-spacing:10px;animation:pulse 2s infinite}
+.loading-bar{width:200px;height:2px;background:rgba(201,169,97,.2);position:relative;overflow:hidden}
+.loading-progress{position:absolute;left:0;top:0;height:100%;width:0%;background:var(--gold);animation:loading 2s ease-in-out forwards}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes loading{to{width:100%}}
+
+/* Responsive */
+@media(max-width:1024px){
+  .container{padding:0 30px}
+  .hero h1{font-size:4.5rem}
+  .about-content{grid-template-columns:1fr;gap:60px}
+  .about-image{max-width:500px;margin:0 auto}
+  .gallery-masonry{grid-template-columns:repeat(2,1fr)}
+  .contact-grid{grid-template-columns:1fr;gap:60px}
+  .lightbox-content{
+    grid-template-columns:1fr;
+    max-height:90vh;overflow-y:auto
+  }
+  .lightbox-prev{left:10px}
+  .lightbox-next{right:10px}
+  .lightbox-details-panel{max-height:none}
+  .preview-content{grid-template-columns:1fr}
+  .preview-image-section{min-height:300px}
+}
+@media(max-width:768px){
+  body{cursor:auto}
+  .custom-cursor{display:none}
+  .nav-links{
+    position:fixed;top:0;right:-100%;
+    width:100%;height:100vh;
+    background:var(--cream);
+    flex-direction:column;
+    justify-content:center;align-items:center;
+    gap:40px;
+    transition:right .6s var(--transition-smooth);z-index:999
+  }
+  .nav-links.active{right:0}
+  .mobile-menu-btn{display:flex;z-index:1000;position:relative}
+  .mobile-menu-btn.active span:nth-child(1){transform:rotate(45deg) translate(6px,6px)}
+  .mobile-menu-btn.active span:nth-child(2){opacity:0;transform:translateX(20px)}
+  .mobile-menu-btn.active span:nth-child(3){transform:rotate(-45deg) translate(6px,-6px)}
+  .hero h1{font-size:3rem}
+  .section-title{font-size:2.5rem}
+  .gallery-masonry{grid-template-columns:1fr}
+  .filter-tabs{gap:20px;flex-wrap:wrap}
+  .contact-form-wrapper{padding:40px 30px}
+  .floating-frame{display:none}
+  .lightbox{padding:10px}
+  .lightbox-content{
+    grid-template-columns:1fr;
+    gap:20px;
+    padding:0;
+    max-height:100vh;
+    overflow-y:auto
+  }
+  .lightbox-nav{width:40px;height:40px;font-size:1rem}
+  .lightbox-prev{left:5px;top:280px;transform:none}
+  .lightbox-next{right:5px;top:280px;transform:none}
+  .lightbox-close{top:10px;right:10px}
+  #lightbox-canvas-container{height:300px}
+  .lightbox-image-container{padding:15px}
+  .lightbox-details-panel{padding:20px;max-height:none}
+  .rotation-controls{padding:6px 12px;gap:8px}
+  .rotation-btn{width:32px;height:32px;font-size:.9rem}
+  .rotation-label{display:none}
+}
+@media(max-width:480px){
+  .hero h1{font-size:2.5rem}
+  .cta-group{flex-direction:column;align-items:center}
+  .section-title{font-size:2rem}
+  .about-text p{font-size:1.2rem}
+  .gallery-image{height:300px}
+  .preview-details-section{padding:30px}
+  .preview-title{font-size:1.8rem}
+  .preview-meta-grid{grid-template-columns:1fr}
+  #lightbox-canvas-container{height:260px}
+}
+</style>
+</head>
+<body>
+
+<div class="loading-screen" id="loadingScreen">
+  <div class="loading-logo">ATELIER</div>
+  <div class="loading-bar"><div class="loading-progress"></div></div>
+</div>
+
+<div class="custom-cursor" id="cursor"></div>
+
+<nav id="navbar">
+  <div class="container">
+    <div class="logo">Atelier</div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#gallery">Collection</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<section class="hero" id="home">
+  <canvas id="hero-canvas"></canvas>
+  <div class="floating-frame frame1" style="--r:3deg">
+    <img src="https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=400&q=80" alt="Abstract Art">
+  </div>
+  <div class="floating-frame frame2" style="--r:-2deg">
+    <img src="https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=400&q=80" alt="Contemporary Painting">
+  </div>
+  <div class="floating-frame frame3" style="--r:5deg">
+    <img src="https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?w=400&q=80" alt="Watercolor Art">
+  </div>
+  <div class="hero-content">
+    <span class="exhibition-label"><i class="fas fa-award" style="margin-right:8px"></i>Est. 2024</span>
+    <h1>The Art of Seeing</h1>
+    <p class="hero-subtitle">A curated exhibition of contemporary masterpieces</p>
+    <div class="cta-group">
+      <a href="#gallery" class="cta-primary"><span>Explore Collection</span> <i class="fas fa-arrow-right"></i></a>
+      <a href="#contact" class="cta-secondary"><span>Get in Touch</span> <i class="fas fa-envelope"></i></a>
+    </div>
+  </div>
+  <div class="scroll-indicator" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">01</span>
+      <h2 class="section-title">The Exhibition</h2>
+      <p class="section-subtitle">Where vision meets craftsmanship</p>
+    </div>
+    <div class="about-content">
+      <div class="about-text">
+        <p>Step into a world where every brushstroke tells a story, where color and form transcend the canvas to evoke emotion and provoke thought. This exhibition represents the culmination of years of artistic exploration.</p>
+        <p>Our collection brings together emerging talents and established masters, united by their commitment to pushing the boundaries of contemporary art. Each piece has been selected not merely for its aesthetic appeal, but for its power to transform perspective.</p>
+        <p>From intimate watercolors to bold mixed-media installations, experience the full spectrum of modern artistic expression in a space designed to inspire.</p>
+      </div>
+      <div class="about-image">
+        <img src="https://images.unsplash.com/photo-1577720580479-7d839d829c73?w=600&q=80" alt="Art Studio">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">02</span>
+      <h2 class="section-title">The Collection</h2>
+      <p class="section-subtitle">Selected works from our current exhibition</p>
+    </div>
+    <p class="gallery-intro">Browse our carefully curated selection of paintings, each representing a unique vision and artistic journey. Click on any artwork to view in detail.</p>
+    <div class="filter-tabs">
+      <button class="filter-tab active" data-filter="featured"><i class="fas fa-star" style="margin-right:8px"></i>Featured Works</button>
+      <button class="filter-tab" data-filter="all"><i class="fas fa-th" style="margin-right:8px"></i>Complete Collection</button>
+    </div>
+    <div class="gallery-masonry" id="galleryGrid"></div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="container">
+    <div class="contact-wrapper">
+      <div class="contact-grid">
+        <div class="contact-left">
+          <span class="contact-label">Get in Touch</span>
+          <h2>Begin Your<br>Collection</h2>
+          <p>Whether you're seeking to acquire a piece, commission original work, or simply wish to discuss art, we welcome your inquiry.</p>
+          <div class="contact-details">
+            <div class="detail-item">
+              <div class="detail-icon"><i class="fas fa-envelope"></i></div>
+              <div class="detail-content"><h4>Email</h4><a href="mailto:gallery@atelier.com">gallery@atelier.com</a></div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-icon"><i class="fas fa-phone"></i></div>
+              <div class="detail-content"><h4>Telephone</h4><a href="tel:+12125551234">+1 (212) 555-1234</a></div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-icon"><i class="fas fa-map-marker-alt"></i></div>
+              <div class="detail-content"><h4>Gallery</h4><p>42 Bond Street, New York</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="contact-form-wrapper">
+          <form id="contactForm">
+            <div class="form-group"><label>Your Name</label><input type="text" placeholder="Enter your name" required></div>
+            <div class="form-group"><label>Email Address</label><input type="email" placeholder="Enter your email" required></div>
+            <div class="form-group"><label>Message</label><textarea placeholder="Tell us about your interest..." required></textarea></div>
+            <button type="submit" class="submit-btn"><span>Send Message</span> <i class="fas fa-paper-plane" style="margin-left:10px"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-logo">Atelier</div>
+      <ul class="footer-nav">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#gallery">Collection</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <div class="footer-social">
+        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+      </div>
+      <p>&copy; 2024 Atelier Fine Arts. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Preview Modal -->
+<div class="preview-modal" id="previewModal">
+  <div class="preview-content">
+    <button class="preview-close" onclick="closePreview()"><i class="fas fa-times"></i></button>
+    <div class="preview-image-section">
+      <span class="preview-badge" id="previewBadge">Featured</span>
+      <img src="" alt="Artwork" id="previewImage">
+    </div>
+    <div class="preview-details-section">
+      <h2 class="preview-title" id="previewTitle"></h2>
+      <p class="preview-artist" id="previewArtist"></p>
+      <div class="preview-meta-grid">
+        <div class="preview-meta-item"><h4>Year</h4><p id="previewYear"></p></div>
+        <div class="preview-meta-item"><h4>Medium</h4><p id="previewMedium"></p></div>
+        <div class="preview-meta-item"><h4>Dimensions</h4><p id="previewDimensions"></p></div>
+        <div class="preview-meta-item"><h4>Status</h4><p>Available</p></div>
+      </div>
+      <p class="preview-description" id="previewDescription"></p>
+      <div class="preview-actions">
+        <button class="preview-btn" onclick="open360FromPreview()"><i class="fas fa-sync-alt"></i> View in 360°</button>
+        <button class="preview-btn secondary" onclick="closePreview()"><i class="fas fa-times"></i> Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox with FIXED 360° Feature -->
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-content">
+    <button class="lightbox-close" id="lightboxClose"><i class="fas fa-times"></i></button>
+    <button class="lightbox-nav lightbox-prev" id="lightboxPrev"><i class="fas fa-chevron-left"></i></button>
+    <button class="lightbox-nav lightbox-next" id="lightboxNext"><i class="fas fa-chevron-right"></i></button>
+
+    <div class="lightbox-image-container">
+      <!-- FIX: Single canvas container, no hidden img conflict -->
+      <div id="lightbox-canvas-container">
+        <!-- Loading overlay shown while texture loads -->
+        <div class="canvas-loading" id="canvasLoading">
+          <div class="canvas-spinner"></div>
+          <span>Loading Artwork</span>
+        </div>
+        <!-- Drag hint -->
+        <div class="drag-hint" id="dragHint">
+          <i class="fas fa-hand-pointer" style="margin-right:6px"></i>Drag to Rotate
+        </div>
+        <!-- Canvas inserted here by JS -->
+      </div>
+      <div class="rotation-controls">
+        <button class="rotation-btn" id="rotateLeft" title="Rotate Left"><i class="fas fa-undo"></i></button>
+        <span class="rotation-label"><i class="fas fa-sync-alt" style="margin-right:6px"></i>360° View</span>
+        <button class="rotation-btn" id="rotateRight" title="Rotate Right"><i class="fas fa-redo"></i></button>
+        <button class="rotation-btn" id="toggle3D" title="Toggle 3D Depth"><i class="fas fa-cube"></i></button>
+        <button class="rotation-btn" id="resetView" title="Reset View"><i class="fas fa-compress-arrows-alt"></i></button>
+      </div>
+    </div>
+
+    <div class="lightbox-details-panel">
+      <h3 id="lightboxTitle"></h3>
+      <p class="lightbox-artist" id="lightboxArtist"></p>
+      <div class="detail-row"><span class="detail-label">Year</span><span class="detail-value" id="lightboxYear"></span></div>
+      <div class="detail-row"><span class="detail-label">Medium</span><span class="detail-value" id="lightboxMedium"></span></div>
+      <div class="detail-row"><span class="detail-label">Dimensions</span><span class="detail-value" id="lightboxDimensions"></span></div>
+      <div class="detail-row"><span class="detail-label">Collection</span><span class="detail-value" id="lightboxCollection"></span></div>
+      <div class="artwork-description" id="lightboxDescription"></div>
+      <div style="margin-top:30px;display:flex;gap:15px">
+        <button class="preview-btn" style="flex:1" onclick="inquireArtwork()"><i class="fas fa-envelope"></i> Inquire</button>
+        <button class="preview-btn secondary" style="flex:1" onclick="shareArtwork()"><i class="fas fa-share-alt"></i> Share</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   GALLERY DATA
+   ============================================================ */
+const galleryData=[
+  {title:"Ethereal Morning",artist:"Elena Vostrikova",year:"2024",medium:"Oil on Canvas",dimensions:"120 × 150 cm",collection:"Contemporary Masters",image:"https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=800&q=80",featured:true,description:"A luminous exploration of dawn's first light, capturing the transient moment between night and day. Vostrikova's masterful use of impasto technique creates a tactile surface that seems to breathe with the morning mist."},
+  {title:"Urban Solitude",artist:"Marcus Chen",year:"2023",medium:"Mixed Media",dimensions:"100 × 100 cm",collection:"Modern Perspectives",image:"https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=800&q=80",featured:true,description:"Chen's provocative mixed-media piece examines isolation in the digital age. Layered textures of newspaper, acrylic, and digital prints create a complex narrative about contemporary urban existence."},
+  {title:"Whispers of Spring",artist:"Sofia Andersson",year:"2024",medium:"Watercolor",dimensions:"80 × 60 cm",collection:"Nature's Voice",image:"https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?w=800&q=80",featured:true,description:"Delicate washes of color evoke the fragile beauty of early spring blooms. Andersson's signature wet-on-wet technique creates ethereal edges that seem to dissolve into the paper itself."},
+  {title:"Golden Hour",artist:"James Morrison",year:"2024",medium:"Acrylic",dimensions:"140 × 180 cm",collection:"Light Studies",image:"https://images.unsplash.com/photo-1578926288207-a90a5366759d?w=800&q=80",featured:true,description:"Morrison captures the magical quality of late afternoon light in this bold acrylic composition. The interplay of warm golds and cool shadows creates a dynamic tension that draws the viewer into the landscape."},
+  {title:"Nocturne in Blue",artist:"Yuki Tanaka",year:"2023",medium:"Oil on Linen",dimensions:"90 × 120 cm",collection:"Evening Meditations",image:"https://images.unsplash.com/photo-1549887534-1541e9326642?w=800&q=80",featured:true,description:"Tanaka's contemplative night scene explores the emotional resonance of blue. The deep, rich pigments applied in thin glazes create a sense of infinite depth and quiet mystery."},
+  {title:"Infinite Horizons",artist:"Isabella Romano",year:"2024",medium:"Oil on Canvas",dimensions:"200 × 150 cm",collection:"Boundless Series",image:"https://images.unsplash.com/photo-1549490349-8643362247b5?w=800&q=80",featured:true,description:"A monumental work that challenges the viewer's perception of space and distance. Romano's sweeping brushstrokes and subtle color gradations suggest landscapes that exist somewhere between memory and imagination."},
+  {title:"Silent Conversation",artist:"Elena Vostrikova",year:"2023",medium:"Charcoal & Pastel",dimensions:"70 × 50 cm",collection:"Intimate Portraits",image:"https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?w=800&q=80",featured:false,description:"An intimate portrait study that captures the unspoken dialogue between subject and viewer. The velvety blacks of charcoal contrasted with soft pastel highlights create a haunting presence."},
+  {title:"Chromatic Dreams",artist:"Marcus Chen",year:"2024",medium:"Digital Print",dimensions:"Variable",collection:"Digital Frontiers",image:"https://images.unsplash.com/photo-1547891654-e66ed7ebb968?w=800&q=80",featured:false,description:"Chen ventures into digital art with this algorithmically generated composition. The work explores the intersection of human creativity and machine learning, questioning authorship in the digital age."},
+  {title:"The Last Light",artist:"Sofia Andersson",year:"2023",medium:"Oil on Wood",dimensions:"60 × 80 cm",collection:"Nordic Lights",image:"https://images.unsplash.com/photo-1579762593175-20226054cad0?w=800&q=80",featured:false,description:"Painted on a traditional wood panel, this work captures the unique quality of Scandinavian twilight. The smooth surface allows for meticulous detail in the rendering of light on water."},
+  {title:"Coastal Memories",artist:"James Morrison",year:"2024",medium:"Photography",dimensions:"100 × 150 cm",collection:"Coastal Series",image:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80",featured:false,description:"Morrison's photographic work captures the raw power and serene beauty of the Atlantic coast. Long exposure techniques transform crashing waves into misty abstractions that evoke timelessness."},
+  {title:"Abstract Harmony",artist:"Yuki Tanaka",year:"2023",medium:"Ink on Rice Paper",dimensions:"100 × 100 cm",collection:"East Meets West",image:"https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=800&q=80",featured:false,description:"Traditional sumi-e techniques meet contemporary abstraction in this meditative work. Each brushstroke was executed in a single breath, capturing the artist's state of mind in permanent ink."},
+  {title:"Autumn Reverie",artist:"Isabella Romano",year:"2024",medium:"Watercolor",dimensions:"50 × 70 cm",collection:"Seasonal Studies",image:"https://images.unsplash.com/photo-1578922746465-3a80a228f28c?w=800&q=80",featured:false,description:"Romano's autumnal scene glows with the warm hues of the season. The transparency of watercolor allows for luminous layers that suggest the fleeting nature of fall's beauty."}
+];
+
+/* ============================================================
+   CUSTOM CURSOR
+   ============================================================ */
+const cursor = document.getElementById('cursor');
+let mouseX=0, mouseY=0, cursorX=0, cursorY=0;
+document.addEventListener('mousemove', e => { mouseX=e.clientX; mouseY=e.clientY; });
+(function animateCursor(){
+  cursorX += (mouseX-cursorX)*0.1;
+  cursorY += (mouseY-cursorY)*0.1;
+  cursor.style.left = cursorX-10+'px';
+  cursor.style.top  = cursorY-10+'px';
+  requestAnimationFrame(animateCursor);
+})();
+document.querySelectorAll('a,button,.gallery-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>cursor.classList.add('hover'));
+  el.addEventListener('mouseleave',()=>cursor.classList.remove('hover'));
+});
+
+/* ============================================================
+   HERO THREE.JS
+   ============================================================ */
+function initHeroThreeJS(){
+  const canvas = document.getElementById('hero-canvas');
+  if(!canvas) return;
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(devicePixelRatio);
+
+  const geo = new THREE.BufferGeometry();
+  const count = 200;
+  const pos = new Float32Array(count*3);
+  for(let i=0;i<count*3;i++) pos[i]=(Math.random()-.5)*10;
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({size:.02,color:0xc9a961,transparent:true,opacity:.6}));
+  scene.add(pts);
+
+  const box = new THREE.Mesh(
+    new THREE.BoxGeometry(2,2.5,.1),
+    new THREE.MeshBasicMaterial({color:0xc9a961,wireframe:true,transparent:true,opacity:.3})
+  );
+  box.position.set(3,0,-2);
+  scene.add(box);
+
+  const box2 = new THREE.Mesh(
+    new THREE.BoxGeometry(1.8,2.2,.1),
+    new THREE.MeshBasicMaterial({color:0x8b9d83,wireframe:true,transparent:true,opacity:.2})
+  );
+  box2.position.set(-3,-1,-3);
+  scene.add(box2);
+
+  camera.position.z = 5;
+
+  (function animate(){
+    requestAnimationFrame(animate);
+    pts.rotation.y += .001;
+    pts.rotation.x += .0005;
+    box.rotation.y += .005;
+    box.rotation.x = Math.sin(Date.now()*.001)*.1;
+    renderer.render(scene,camera);
+  })();
+
+  window.addEventListener('resize',()=>{
+    camera.aspect = innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+  });
+}
+
+/* ============================================================
+   LIGHTBOX THREE.JS — FIXED 360° VIEW
+   ============================================================ */
+let lbScene, lbCamera, lbRenderer, artworkMesh;
+let isDragging=false, prevMouse={x:0,y:0};
+let rotSpeed=0, is3D=false;
+let lbInitialized = false;
+let autoRotate = true; // slow auto-rotation when idle
+let idleTimer = null;
+
+function initLightboxThreeJS(){
+  const container = document.getElementById('lightbox-canvas-container');
+  if(!container) return;
+
+  // Remove any previous canvas
+  const old = container.querySelector('canvas');
+  if(old) old.remove();
+
+  const W = container.clientWidth  || container.offsetWidth  || 600;
+  const H = container.clientHeight || container.offsetHeight || 500;
+
+  lbScene  = new THREE.Scene();
+  lbCamera = new THREE.PerspectiveCamera(45, W/H, 0.1, 1000);
+  lbCamera.position.z = 4;
+
+  lbRenderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  lbRenderer.setSize(W, H);
+  lbRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  lbRenderer.setClearColor(0x1a1a1a, 1);
+  container.appendChild(lbRenderer.domElement);
+
+  // Lights
+  lbScene.add(new THREE.AmbientLight(0xffffff, 0.7));
+  const dLight = new THREE.DirectionalLight(0xffffff, 0.9);
+  dLight.position.set(5,5,5);
+  lbScene.add(dLight);
+  const pLight = new THREE.PointLight(0xc9a961, 0.6, 20);
+  pLight.position.set(-4, 3, 3);
+  lbScene.add(pLight);
+
+  // ---- Pointer / Touch Events (all on the canvas element) ----
+  const cvs = lbRenderer.domElement;
+  cvs.style.cursor = 'grab';
+
+  function startDrag(x, y){
+    isDragging = true;
+    prevMouse = {x, y};
+    autoRotate = false;
+    clearTimeout(idleTimer);
+    cvs.style.cursor = 'grabbing';
+  }
+  function moveDrag(x, y){
+    if(!isDragging || !artworkMesh) return;
+    const dx = x - prevMouse.x;
+    const dy = y - prevMouse.y;
+    artworkMesh.rotation.y += dx * 0.012;
+    artworkMesh.rotation.x += dy * 0.012;
+    // Clamp vertical tilt
+    artworkMesh.rotation.x = Math.max(-Math.PI/2.5, Math.min(Math.PI/2.5, artworkMesh.rotation.x));
+    prevMouse = {x, y};
+  }
+  function endDrag(){
+    isDragging = false;
+    cvs.style.cursor = 'grab';
+    // Resume gentle auto-rotation after 2s idle
+    idleTimer = setTimeout(()=>{ autoRotate=true; }, 2000);
+  }
+
+  // Mouse
+  cvs.addEventListener('mousedown',  e => startDrag(e.clientX, e.clientY));
+  cvs.addEventListener('mousemove',  e => moveDrag(e.clientX, e.clientY));
+  cvs.addEventListener('mouseup',    () => endDrag());
+  cvs.addEventListener('mouseleave', () => endDrag());
+
+  // Touch — use {passive:false} so preventDefault works
+  cvs.addEventListener('touchstart', e => {
+    e.preventDefault();
+    startDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, {passive:false});
+
+  cvs.addEventListener('touchmove', e => {
+    e.preventDefault();
+    moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, {passive:false});
+
+  cvs.addEventListener('touchend', e => {
+    e.preventDefault();
+    endDrag();
+  }, {passive:false});
+
+  // Render loop
+  (function animate(){
+    requestAnimationFrame(animate);
+    if(artworkMesh){
+      if(!isDragging){
+        if(autoRotate) artworkMesh.rotation.y += 0.004; // gentle idle spin
+        if(rotSpeed !== 0) artworkMesh.rotation.y += rotSpeed;
+      }
+    }
+    lbRenderer.render(lbScene, lbCamera);
+  })();
+
+  // Resize handler
+  window.addEventListener('resize', resizeLightboxRenderer);
+
+  lbInitialized = true;
+}
+
+function resizeLightboxRenderer(){
+  const container = document.getElementById('lightbox-canvas-container');
+  if(!container || !lbCamera || !lbRenderer) return;
+  const W = container.clientWidth  || 600;
+  const H = container.clientHeight || 500;
+  lbCamera.aspect = W/H;
+  lbCamera.updateProjectionMatrix();
+  lbRenderer.setSize(W, H);
+}
+
+/* ============================================================
+   LOAD ARTWORK TEXTURE
+   Uses a canvas proxy to bypass CORS on Unsplash images
+   ============================================================ */
+function loadArtworkTexture(imageUrl){
+  if(!lbScene) return;
+
+  // Show loading state
+  const loadingEl = document.getElementById('canvasLoading');
+  if(loadingEl) loadingEl.classList.remove('hidden');
+
+  // Remove old mesh
+  if(artworkMesh){
+    lbScene.remove(artworkMesh);
+    artworkMesh.traverse(child=>{
+      if(child.geometry) child.geometry.dispose();
+      if(child.material){
+        if(Array.isArray(child.material)) child.material.forEach(m=>m.dispose());
+        else child.material.dispose();
+      }
+    });
+    artworkMesh = null;
+  }
+
+  // Helper: draw a placeholder canvas with the image cross-origin
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+
+  img.onload = function(){
+    // Draw onto an offscreen canvas so Three.js can use it as texture
+    const offscreen = document.createElement('canvas');
+    // Maintain aspect ratio, max 1024px
+    const maxDim = 1024;
+    let iw = img.naturalWidth  || img.width  || 800;
+    let ih = img.naturalHeight || img.height || 600;
+    const scale = Math.min(maxDim/iw, maxDim/ih, 1);
+    offscreen.width  = Math.round(iw * scale);
+    offscreen.height = Math.round(ih * scale);
+    const ctx = offscreen.getContext('2d');
+    ctx.drawImage(img, 0, 0, offscreen.width, offscreen.height);
+
+    const texture = new THREE.CanvasTexture(offscreen);
+    texture.needsUpdate = true;
+    buildArtworkMesh(texture, iw/ih);
+  };
+
+  img.onerror = function(){
+    // Fallback: create a colourful placeholder texture
+    const offscreen = document.createElement('canvas');
+    offscreen.width = offscreen.height = 512;
+    const ctx = offscreen.getContext('2d');
+    const grad = ctx.createLinearGradient(0,0,512,512);
+    grad.addColorStop(0,'#c9a961');
+    grad.addColorStop(.5,'#722f37');
+    grad.addColorStop(1,'#1a1a1a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,512,512);
+    ctx.fillStyle='rgba(255,255,255,0.15)';
+    ctx.font='italic 40px Georgia,serif';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText('Artwork', 256, 256);
+
+    const texture = new THREE.CanvasTexture(offscreen);
+    buildArtworkMesh(texture, 1);
+  };
+
+  // Append ?w= so Unsplash serves a fresh CORS-enabled response
+  img.src = imageUrl.includes('?') ? imageUrl + '&cors=1' : imageUrl + '?cors=1';
+}
+
+function buildArtworkMesh(texture, aspect){
+  // Frame proportions based on image aspect
+  const fw = 2.2;
+  const fh = fw / aspect;
+  const fd = 0.14;
+
+  // Gold frame border (slightly larger box behind)
+  const borderGeo = new THREE.BoxGeometry(fw + 0.18, fh + 0.18, fd + 0.02);
+  const borderMat = new THREE.MeshStandardMaterial({color:0xc9a961, roughness:0.15, metalness:0.85});
+  const border = new THREE.Mesh(borderGeo, borderMat);
+
+  // Dark frame body
+  const frameGeo = new THREE.BoxGeometry(fw, fh, fd);
+  const frameMat = new THREE.MeshStandardMaterial({color:0x1a1a1a, roughness:0.5, metalness:0.4});
+
+  // Artwork face
+  const artMat   = new THREE.MeshStandardMaterial({map:texture, roughness:0.25, metalness:0.05});
+
+  const materials = [
+    frameMat, frameMat, // right, left
+    frameMat, frameMat, // top, bottom
+    artMat,             // front — this faces the camera
+    frameMat            // back
+  ];
+
+  const frameBody = new THREE.Mesh(frameGeo, materials);
+
+  artworkMesh = new THREE.Group();
+  artworkMesh.add(border);
+  artworkMesh.add(frameBody);
+  // Nudge frame body slightly forward so it sits in front of border
+  frameBody.position.z = 0.01;
+
+  lbScene.add(artworkMesh);
+
+  // Hide loading overlay
+  const loadingEl = document.getElementById('canvasLoading');
+  if(loadingEl) loadingEl.classList.add('hidden');
+
+  // Show drag hint briefly
+  const hint = document.getElementById('dragHint');
+  if(hint){
+    hint.classList.remove('hidden');
+    setTimeout(()=> hint.classList.add('hidden'), 3000);
+  }
+
+  // Reset rotation
+  artworkMesh.rotation.set(0.1, 0, 0);
+  autoRotate = true;
+}
+
+/* ============================================================
+   GALLERY RENDERING
+   ============================================================ */
+const grid = document.getElementById('galleryGrid');
+let currentFilter = 'featured';
+let visibleImages  = [];
+let currentImageIndex   = 0;
+let currentPreviewIndex = 0;
+
+function renderGallery(filter){
+  grid.innerHTML = '';
+  visibleImages = filter === 'all' ? galleryData : galleryData.filter(d=>d.featured);
+
+  visibleImages.forEach((item, i)=>{
+    const el = document.createElement('div');
+    el.className = 'gallery-item';
+    el.style.transitionDelay = `${i*0.1}s`;
+    el.innerHTML = `
+      <div class="gallery-frame">
+        <div class="gallery-image">
+          <img src="${item.image}" alt="${item.title}" loading="lazy">
+          <div class="gallery-overlay"></div>
+          <div class="view-btn"><i class="fas fa-eye"></i> View</div>
+        </div>
+        <div class="gallery-info">
+          <h3>${item.title}</h3>
+          <p>${item.artist}</p>
+          <div class="gallery-meta">
+            <span>${item.medium}</span>
+            <span>${item.year}</span>
+          </div>
+        </div>
+      </div>`;
+    el.addEventListener('click', ()=>openPreview(i));
+    grid.appendChild(el);
+  });
+
+  setTimeout(()=>{
+    document.querySelectorAll('.gallery-item').forEach(el=>observer.observe(el));
+  },100);
+}
+
+renderGallery('featured');
+
+/* Filter tabs */
+document.querySelectorAll('.filter-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    currentFilter = tab.dataset.filter;
+    renderGallery(currentFilter);
+  });
+});
+
+/* ============================================================
+   PREVIEW MODAL
+   ============================================================ */
+function openPreview(index){
+  currentPreviewIndex = index;
+  const item = visibleImages[index];
+  document.getElementById('previewImage').src        = item.image;
+  document.getElementById('previewTitle').textContent = item.title;
+  document.getElementById('previewArtist').textContent= item.artist;
+  document.getElementById('previewYear').textContent  = item.year;
+  document.getElementById('previewMedium').textContent= item.medium;
+  document.getElementById('previewDimensions').textContent = item.dimensions;
+  document.getElementById('previewDescription').textContent= item.description;
+  document.getElementById('previewBadge').style.display = item.featured ? 'block' : 'none';
+  document.getElementById('previewModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closePreview(){
+  document.getElementById('previewModal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+function open360FromPreview(){
+  closePreview();
+  setTimeout(()=>openLightbox(currentPreviewIndex), 300);
+}
+
+/* ============================================================
+   LIGHTBOX
+   ============================================================ */
+function openLightbox(index){
+  currentImageIndex = index;
+  const item = visibleImages[index];
+
+  // Ensure renderer exists (lazy-init)
+  if(!lbInitialized) initLightboxThreeJS();
+
+  // Show lightbox first so container has dimensions
+  document.getElementById('lightbox').classList.add('active');
+  document.body.style.overflow = 'hidden';
+
+  // After DOM paint, resize & load texture
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      resizeLightboxRenderer();
+      loadArtworkTexture(item.image);
+    });
+  });
+
+  // Fill details panel
+  document.getElementById('lightboxTitle').textContent      = item.title;
+  document.getElementById('lightboxArtist').textContent     = item.artist;
+  document.getElementById('lightboxYear').textContent       = item.year;
+  document.getElementById('lightboxMedium').textContent     = item.medium;
+  document.getElementById('lightboxDimensions').textContent = item.dimensions;
+  document.getElementById('lightboxCollection').textContent = item.collection || 'General Collection';
+  document.getElementById('lightboxDescription').textContent= item.description || '';
+
+  // Reset controls
+  rotSpeed = 0;
+  is3D = false;
+  document.getElementById('toggle3D').classList.remove('active');
+}
+
+function closeLightbox(){
+  document.getElementById('lightbox').classList.remove('active');
+  document.body.style.overflow = '';
+  rotSpeed = 0;
+  autoRotate = false;
+}
+function nextImage(){
+  currentImageIndex = (currentImageIndex+1) % visibleImages.length;
+  openLightbox(currentImageIndex);
+}
+function prevImage(){
+  currentImageIndex = (currentImageIndex-1+visibleImages.length) % visibleImages.length;
+  openLightbox(currentImageIndex);
+}
+
+/* ============================================================
+   ROTATION CONTROLS
+   ============================================================ */
+document.getElementById('rotateLeft').addEventListener('click',()=>{
+  if(!artworkMesh) return;
+  autoRotate = false;
+  rotSpeed = -0.04;
+  setTimeout(()=>{ rotSpeed=0; autoRotate=true; }, 800);
+});
+document.getElementById('rotateRight').addEventListener('click',()=>{
+  if(!artworkMesh) return;
+  autoRotate = false;
+  rotSpeed = 0.04;
+  setTimeout(()=>{ rotSpeed=0; autoRotate=true; }, 800);
+});
+document.getElementById('toggle3D').addEventListener('click',function(){
+  is3D = !is3D;
+  this.classList.toggle('active');
+  if(artworkMesh && typeof gsap !== 'undefined'){
+    gsap.to(artworkMesh.scale, {z: is3D ? 2.5 : 1, duration:0.6, ease:'power2.inOut'});
+  }
+});
+document.getElementById('resetView').addEventListener('click',()=>{
+  if(artworkMesh){
+    if(typeof gsap !== 'undefined'){
+      gsap.to(artworkMesh.rotation,{x:0.1,y:0,z:0,duration:.8,ease:'power2.out'});
+      gsap.to(artworkMesh.scale,  {x:1, y:1,z:1,duration:.8,ease:'power2.out'});
+    } else {
+      artworkMesh.rotation.set(0.1,0,0);
+      artworkMesh.scale.set(1,1,1);
+    }
+  }
+  rotSpeed = 0;
+  autoRotate = true;
+  is3D = false;
+  document.getElementById('toggle3D').classList.remove('active');
+});
+
+/* Lightbox nav / close */
+document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+document.getElementById('lightboxNext').addEventListener('click', e=>{ e.stopPropagation(); nextImage(); });
+document.getElementById('lightboxPrev').addEventListener('click', e=>{ e.stopPropagation(); prevImage(); });
+document.getElementById('lightbox').addEventListener('click', e=>{
+  if(e.target === document.getElementById('lightbox')) closeLightbox();
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ closeLightbox(); closePreview(); }
+  if(e.key==='ArrowRight') nextImage();
+  if(e.key==='ArrowLeft')  prevImage();
+});
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+function inquireArtwork(){
+  const item = visibleImages[currentImageIndex];
+  closeLightbox();
+  setTimeout(()=>{
+    document.getElementById('contact').scrollIntoView({behavior:'smooth'});
+    const ta = document.querySelector('#contactForm textarea');
+    if(ta) ta.value = `I am interested in learning more about "${item.title}" by ${item.artist}. Please provide additional information regarding availability and pricing.`;
+  }, 300);
+}
+function shareArtwork(){
+  const item = visibleImages[currentImageIndex];
+  if(navigator.share){
+    navigator.share({title:`${item.title} by ${item.artist}`,text:`Check out: ${item.title} by ${item.artist}`,url:location.href});
+  } else {
+    navigator.clipboard.writeText(`${item.title} by ${item.artist} — ${location.href}`)
+      .then(()=>alert('Copied to clipboard!'));
+  }
+}
+
+/* ============================================================
+   MOBILE MENU
+   ============================================================ */
+const menuBtn  = document.getElementById('mobileMenuBtn');
+const navLinks = document.getElementById('navLinks');
+menuBtn.addEventListener('click',()=>{
+  menuBtn.classList.toggle('active');
+  navLinks.classList.toggle('active');
+});
+document.querySelectorAll('.nav-links a').forEach(a=>{
+  a.addEventListener('click',()=>{
+    menuBtn.classList.remove('active');
+    navLinks.classList.remove('active');
+  });
+});
+
+/* Smooth scroll */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click', function(e){
+    e.preventDefault();
+    const t = document.querySelector(this.getAttribute('href'));
+    if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+
+/* ============================================================
+   NAVBAR SCROLL
+   ============================================================ */
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled', scrollY>50);
+});
+
+/* ============================================================
+   INTERSECTION OBSERVER
+   ============================================================ */
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.15,rootMargin:'0px 0px -50px 0px'});
+
+setTimeout(()=>{
+  document.querySelectorAll('.section-header,.about-text p,.gallery-item').forEach(el=>observer.observe(el));
+},100);
+
+/* ============================================================
+   CONTACT FORM
+   ============================================================ */
+document.getElementById('contactForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const btn = e.target.querySelector('.submit-btn');
+  const orig = btn.querySelector('span').innerHTML;
+  btn.querySelector('span').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+  btn.disabled = true;
+  setTimeout(()=>{
+    btn.querySelector('span').innerHTML = '<i class="fas fa-check"></i> Message Sent';
+    btn.style.background = '#2d5a3d';
+    setTimeout(()=>{
+      btn.querySelector('span').innerHTML = orig;
+      btn.style.background = '';
+      btn.disabled = false;
+      e.target.reset();
+    },2000);
+  },1500);
+});
+
+/* ============================================================
+   GSAP SCROLL ANIMATIONS
+   ============================================================ */
+gsap.registerPlugin(ScrollTrigger);
+gsap.from('.about-image',{
+  scrollTrigger:{trigger:'#about',start:'top 80%',toggleActions:'play none none reverse'},
+  x:100,opacity:0,duration:1.2,ease:'power3.out'
+});
+gsap.from('.contact-form-wrapper',{
+  scrollTrigger:{trigger:'#contact',start:'top 80%',toggleActions:'play none none reverse'},
+  y:60,opacity:0,duration:1,ease:'power3.out'
+});
+
+/* ============================================================
+   INIT ON LOAD
+   ============================================================ */
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('loadingScreen').classList.add('hidden');
+    initHeroThreeJS();
+  }, 2000);
+});
+</script>
+</body>
+</html>
